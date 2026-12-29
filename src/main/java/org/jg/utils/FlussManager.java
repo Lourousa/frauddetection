@@ -1,8 +1,10 @@
 package org.jg.utils;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicLong;
@@ -88,6 +90,17 @@ public class FlussManager {
         .column(EnrichedFraud.TRANSACTION_ID, DataTypes.BIGINT())
         .column(EnrichedFraud.ACCOUNT_ID, DataTypes.BIGINT())
         .column(EnrichedFraud.NAME, DataTypes.STRING())
+        .column(EnrichedFraud.AMOUNT, DataTypes.DECIMAL(10, 2))
+        .column(EnrichedFraud.CREATED_AT, DataTypes.BIGINT())
+        // Previous 1-hour statistics (excluding current transaction)
+        .column(EnrichedFraud.PREVIOUS_TRANSACTION_COUNT_1H, DataTypes.BIGINT())
+        .column(EnrichedFraud.PREVIOUS_AVERAGE_AMOUNT_1H, DataTypes.DECIMAL(18, 2))
+        .column(EnrichedFraud.PREVIOUS_MAXIMUM_AMOUNT_1H, DataTypes.DECIMAL(18, 2))
+        // Current 1-hour statistics (including current transaction)
+        .column(EnrichedFraud.CURRENT_TRANSACTION_COUNT_1H, DataTypes.BIGINT())
+        .column(EnrichedFraud.CURRENT_TOTAL_AMOUNT_1H, DataTypes.DECIMAL(18, 2))
+        .column(EnrichedFraud.CURRENT_AVERAGE_AMOUNT_1H, DataTypes.DECIMAL(18, 2))
+        .column(EnrichedFraud.CURRENT_MAXIMUM_AMOUNT_1H, DataTypes.DECIMAL(18, 2))
         .build();
   }
 
@@ -131,36 +144,67 @@ public class FlussManager {
     return 1L + (Math.abs(RANDOM.nextLong()) % 9_999_999_000L);
   }
 
-  public static List<InternalRow> getTransactions(AtomicLong GLOBAL_ID, Random RANDOM)
-      throws Exception {
-    final long[] ACCOUNT_IDS = {1006L, 1007L, 1008L, 1009L};
-    long fraudAccountId = ACCOUNT_IDS[RANDOM.nextInt(ACCOUNT_IDS.length)];
+  private static final long[] ACCOUNT_IDS = {1006L, 1007L, 1008L, 1009L};
+
+  private static final Map<Long, Integer> ACCOUNT_AVERAGES =
+      Map.of(
+          1006L, 45,
+          1007L, 350,
+          1008L, 120,
+          1009L, 700);
+
+  private static final BigDecimal SMALL_AMOUNT = new BigDecimal("0.80");
+
+  public static List<InternalRow> getTransactions(
+      AtomicLong globalId, Random random, boolean injectFraud) throws Exception {
+
     List<Transaction> transactions = new ArrayList<>();
-    transactions.add(
-        new Transaction(
-            GLOBAL_ID.getAndIncrement(),
-            fraudAccountId,
-            System.currentTimeMillis(),
-            new BigDecimal("0.8"),
-            RowKind.INSERT));
-    transactions.add(
-        new Transaction(
-            GLOBAL_ID.getAndIncrement(),
-            fraudAccountId,
-            System.currentTimeMillis(),
-            new BigDecimal("1001.00"),
-            RowKind.INSERT));
+
+    // Generate normal transactions.
     for (int i = 0; i < 8; i++) {
+
+      long accountId = ACCOUNT_IDS[random.nextInt(ACCOUNT_IDS.length)];
+
+      int average = ACCOUNT_AVERAGES.get(accountId);
+
+      // Generate an amount between 50% and 150% of the average.
+      double multiplier = 0.5 + random.nextDouble();
+
+      BigDecimal amount =
+          BigDecimal.valueOf(average * multiplier).setScale(2, RoundingMode.HALF_UP);
+
+      long eventTime = System.currentTimeMillis() - random.nextInt(1000);
+
       transactions.add(
           new Transaction(
-              GLOBAL_ID.getAndIncrement(),
-              generateRandomAccountId(RANDOM),
-              System.currentTimeMillis(),
-              BigDecimal.valueOf(10 + RANDOM.nextInt(500)),
-              RowKind.INSERT));
+              globalId.getAndIncrement(), accountId, eventTime, amount, RowKind.INSERT));
     }
+
+    // Occasionally generate a suspicious transaction sequence.
+    if (injectFraud) {
+
+      long fraudAccountId = ACCOUNT_IDS[random.nextInt(ACCOUNT_IDS.length)];
+
+      long eventTime = System.currentTimeMillis() - random.nextInt(1000);
+
+      // Small transaction, simulating card testing.
+      transactions.add(
+          new Transaction(
+              globalId.getAndIncrement(), fraudAccountId, eventTime, SMALL_AMOUNT, RowKind.INSERT));
+
+      // Large transaction immediately afterwards.
+      BigDecimal fraudAmount =
+          random.nextBoolean() ? new BigDecimal("1500.00") : new BigDecimal("550.00");
+
+      transactions.add(
+          new Transaction(
+              globalId.getAndIncrement(), fraudAccountId, eventTime, fraudAmount, RowKind.INSERT));
+    }
+
     TransactionSerializationSchema schema = new TransactionSerializationSchema();
+
     schema.open(null);
+
     return transactions.stream()
         .map(
             tx -> {

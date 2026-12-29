@@ -1,5 +1,7 @@
 package org.jg.strategy;
 
+import java.time.Duration;
+
 import org.apache.flink.api.common.eventtime.WatermarkStrategy;
 import org.apache.flink.streaming.api.datastream.DataStream;
 import org.apache.fluss.flink.source.FlussSource;
@@ -28,8 +30,14 @@ public class FlussSourceStrategy implements SourceStrategy<Transaction> {
             .setStartingOffsets(OffsetsInitializer.earliest())
             .setDeserializationSchema(new TransactionDeserializationSchema())
             .build();
+
+    WatermarkStrategy<Transaction> watermarkStrategy =
+        WatermarkStrategy.<Transaction>forBoundedOutOfOrderness(Duration.ofSeconds(10))
+            .withTimestampAssigner((transaction, timestamp) -> transaction.getCreatedAt())
+            .withIdleness(Duration.ofSeconds(30));
+
     return env.getStreamEnv()
-        .fromSource(transactionSource, WatermarkStrategy.noWatermarks(), "fluss-transaction-source")
+        .fromSource(transactionSource, watermarkStrategy, "fluss-transaction-source")
         .name("transactions-datastream");
   }
 }

@@ -4,6 +4,7 @@ import static org.jg.utils.Utils.*;
 
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.logging.Logger;
 
 import org.apache.fluss.client.Connection;
 import org.apache.fluss.client.admin.Admin;
@@ -11,6 +12,8 @@ import org.apache.fluss.config.Configuration;
 import org.apache.fluss.metadata.TablePath;
 
 public class FlussManagerRunner {
+
+  private static final Logger logger = Logger.getLogger(String.valueOf(FlussManagerRunner.class));
 
   public static Connection getConnection(String bootstrapServer) {
     Configuration conf = FlussManager.getConfig(bootstrapServer);
@@ -36,6 +39,7 @@ public class FlussManagerRunner {
         FLUSS_DB_NAME,
         FRAUD_LOG,
         FlussManager.createFraudDescriptor(FlussManager.createFraudSchema()));
+    logger.info("Tables created...");
   }
 
   public static void writeToTables(Connection conn) throws Exception {
@@ -44,9 +48,17 @@ public class FlussManagerRunner {
     TablePath transactionPath = TablePath.of(FLUSS_DB_NAME, TRANSACTION_LOG);
     TablePath accountPath = TablePath.of(FLUSS_DB_NAME, ACCOUNT_TABLE);
     FlussManager.writeToTable(TableType.TABLE, accountPath, conn, FlussManager.getAccounts());
-    for (int i = 0; i < 100000; i++) {
+    for (int i = 0; i < 1000; i++) {
+
+      boolean injectFraud = RANDOM.nextDouble() < 0.05;
       FlussManager.writeToTable(
-          TableType.LOG, transactionPath, conn, FlussManager.getTransactions(GLOBAL_ID, RANDOM));
+          TableType.LOG,
+          transactionPath,
+          conn,
+          FlussManager.getTransactions(GLOBAL_ID, RANDOM, injectFraud));
+      logger.info("Records generated...");
+
+      Thread.sleep(300);
     }
   }
 
