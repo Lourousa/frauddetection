@@ -17,5 +17,5 @@ public class Utils {
 
   public static final String ACCOUNT_TABLE = "account";
 
-  public static final String FRAUD_LOG = "fraud";
+  public static final String FRAUD_TABLE = "fraud";
 }

@@ -36,14 +36,12 @@ public class EnrichedFraudSerializationSchema implements FlussSerializationSchem
     row.setField(10, Decimal.fromBigDecimal(value.getCurrentAverageAmount1h(), 18, 2));
     row.setField(11, Decimal.fromBigDecimal(value.getCurrentMaximumAmount1h(), 18, 2));
 
-    switch (value.getKind()) {
+    RowKind rowKind = value.getKind();
+    switch (rowKind) {
       case INSERT:
-        return new RowWithOp(row, OperationType.APPEND);
-
+        return new RowWithOp(row, OperationType.UPSERT);
       default:
-        throw new IllegalArgumentException(
-                "Unsupported row kind: " + value.getKind());
+        throw new IllegalArgumentException("Unsupported row kind: " + rowKind);
     }
   }
-
 }

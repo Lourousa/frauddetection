@@ -16,7 +16,7 @@ public class FraudDetectionJob {
             .bootstrapServers(FLUSS_BOOTSTRAP_SERVER_INTERNAL)
             .database(FLUSS_DB_NAME)
             .transactionTable(TRANSACTION_LOG)
-            .fraudTable(FRAUD_LOG)
+            .fraudTable(FRAUD_TABLE)
             .build();
 
     FlinkEnv env = FlinkEnv.getInstance();

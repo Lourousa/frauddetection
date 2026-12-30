@@ -37,7 +37,7 @@ public class FlussManagerRunner {
     FlussManager.createTable(
         admin,
         FLUSS_DB_NAME,
-        FRAUD_LOG,
+        FRAUD_TABLE,
         FlussManager.createFraudDescriptor(FlussManager.createFraudSchema()));
     logger.info("Tables created...");
   }

@@ -13,7 +13,6 @@ services:
         advertised.listeners: INTERNAL://coordinator-server:9122, CLIENT://localhost:9123
         internal.listener.name: INTERNAL
         remote.data.dir: /tmp/fluss/remote-data
-        datalake.format: iceberg
         datalake.iceberg.type: rest
         datalake.iceberg.warehouse: s3://fluss/data/
         datalake.iceberg.uri: http://rest:8181
@@ -27,8 +26,8 @@ services:
       - 9123:9123
     volumes:
       - shared-tmpfs:/tmp/fluss
-      - C:/Users/***/Documents/fluss/fluss_home/lib:/opt/fluss/lib
-      - C:/Users/***/Documents/fluss/fluss_home/plugins/iceberg:/opt/fluss/plugins/iceberg
+      - C:/Users/jacop/Documents/fluss/fluss_home/lib:/opt/fluss/lib
+      - C:/Users/jacop/Documents/fluss/fluss_home/plugins/iceberg:/opt/fluss/plugins/iceberg
     networks:
       - fluss-demo
 
@@ -48,7 +47,6 @@ services:
         kv.snapshot.interval: 0s
         data.dir: /tmp/fluss/data
         remote.data.dir: /tmp/fluss/remote-data
-        datalake.format: iceberg
         datalake.iceberg.type: rest
         datalake.iceberg.warehouse: s3://fluss/data/
         datalake.iceberg.uri: http://rest:8181
@@ -61,8 +59,8 @@ services:
       - 9124:9124
     volumes:
       - shared-tmpfs:/tmp/fluss
-      - C:/Users/***/Documents/fluss/fluss_home/lib:/opt/fluss/lib
-      - C:/Users/***/Documents/fluss/fluss_home/plugins/iceberg:/opt/fluss/plugins/iceberg
+      - C:/Users/jacop/Documents/fluss/fluss_home/lib:/opt/fluss/lib
+      - C:/Users/jacop/Documents/fluss/fluss_home/plugins/iceberg:/opt/fluss/plugins/iceberg
     networks:
       - fluss-demo
 
@@ -145,9 +143,9 @@ services:
     ports:
       - 8081:8081
     volumes:
-      - C:/Users/***/Documents/fluss/flink_home/lib:/opt/flink/lib
-      - C:/Users/***/Documents/fluss/flink_home/hadoop-conf/core-site.xml:/opt/flink/conf/core-site.xml
-      - C:/Users/***/Documents/fluss/flink_home/hadoop-3.3.5:/opt/hadoop
+      - C:/Users/jacop/Documents/fluss/flink_home/lib:/opt/flink/lib
+      - C:/Users/jacop/Documents/fluss/flink_home/hadoop-conf/core-site.xml:/opt/flink/conf/core-site.xml
+      - C:/Users/jacop/Documents/fluss/flink_home/hadoop-3.3.5:/opt/hadoop
     networks:
       - fluss-demo
 
@@ -178,9 +176,9 @@ services:
     depends_on:
       - flink-jobmanager
     volumes:
-      - C:/Users/***/Documents/fluss/flink_home/lib:/opt/flink/lib
-      - C:/Users/***/Documents/fluss/flink_home/hadoop-conf/core-site.xml:/opt/flink/conf/core-site.xml
-      - C:/Users/***/Documents/fluss/flink_home/hadoop-3.3.5:/opt/hadoop
+      - C:/Users/jacop/Documents/fluss/flink_home/lib:/opt/flink/lib
+      - C:/Users/jacop/Documents/fluss/flink_home/hadoop-conf/core-site.xml:/opt/flink/conf/core-site.xml
+      - C:/Users/jacop/Documents/fluss/flink_home/hadoop-3.3.5:/opt/hadoop
     networks:
       - fluss-demo
 
@@ -210,9 +208,9 @@ services:
     depends_on:
       - flink-jobmanager
     volumes:
-      - C:/Users/***/Documents/fluss/flink_home/lib:/opt/flink/lib
-      - C:/Users/***/Documents/fluss/flink_home/hadoop-conf/core-site.xml:/opt/flink/conf/core-site.xml
-      - C:/Users/***/Documents/fluss/flink_home/hadoop-3.3.5:/opt/hadoop
+      - C:/Users/jacop/Documents/fluss/flink_home/lib:/opt/flink/lib
+      - C:/Users/jacop/Documents/fluss/flink_home/hadoop-conf/core-site.xml:/opt/flink/conf/core-site.xml
+      - C:/Users/jacop/Documents/fluss/flink_home/hadoop-3.3.5:/opt/hadoop
     networks:
       - fluss-demo
 
@@ -239,9 +237,9 @@ services:
     depends_on:
       - flink-jobmanager
     volumes:
-      - C:/Users/***/Documents/fluss/flink_home/lib:/opt/flink/lib
-      - C:/Users/***/Documents/fluss/flink_home/hadoop-conf/core-site.xml:/opt/flink/conf/core-site.xml
-      - C:/Users/***/Documents/fluss/flink_home/hadoop-3.3.5:/opt/hadoop
+      - C:/Users/jacop/Documents/fluss/flink_home/lib:/opt/flink/lib
+      - C:/Users/jacop/Documents/fluss/flink_home/hadoop-conf/core-site.xml:/opt/flink/conf/core-site.xml
+      - C:/Users/jacop/Documents/fluss/flink_home/hadoop-3.3.5:/opt/hadoop
     networks:
       - fluss-demo
 

@@ -101,16 +101,18 @@ public class FlussManager {
         .column(EnrichedFraud.CURRENT_TOTAL_AMOUNT_1H, DataTypes.DECIMAL(18, 2))
         .column(EnrichedFraud.CURRENT_AVERAGE_AMOUNT_1H, DataTypes.DECIMAL(18, 2))
         .column(EnrichedFraud.CURRENT_MAXIMUM_AMOUNT_1H, DataTypes.DECIMAL(18, 2))
+        .primaryKey(EnrichedFraud.ACCOUNT_ID, EnrichedFraud.TRANSACTION_ID)
         .build();
   }
 
   public static TableDescriptor createFraudDescriptor(Schema schema) {
     return TableDescriptor.builder()
         .schema(schema)
-        .distributedBy(4, EnrichedFraud.TRANSACTION_ID)
-        .property("table.datalake.enabled", "true")
+        .distributedBy(4, EnrichedFraud.ACCOUNT_ID)
+        .property("table.datalake.enabled", "false")
         .property("table.datalake.freshness", "30s")
         .property("table.datalake.auto-compaction", "true")
+        .customProperty("bucket.key", "accountId")
         .build();
   }
 
