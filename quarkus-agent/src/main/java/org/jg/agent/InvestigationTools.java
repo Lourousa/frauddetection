@@ -12,7 +12,9 @@ public class InvestigationTools {
   @Inject FlussData data;
 
   @Tool("Look up current account details by account ID in Apache Fluss")
-  public String getAccount(@P(value = "Account ID from the fraud event", required = true) long accountId) throws Exception {
+  public String getAccount(
+      @P(value = "Account ID from the fraud event", required = true) long accountId)
+      throws Exception {
     LOG.infof("AI TOOL CALLED: getAccount(accountId=%d)", accountId);
     return data.account(accountId);
   }
@@ -21,7 +23,8 @@ public class InvestigationTools {
       "Retrieve up to 10 most recent previous fraud alerts for an account, excluding the current transaction")
   public java.util.List<FraudHistoryEntry> getFraudHistory(
       @P(value = "Account ID from the fraud event", required = true) long accountId,
-      @P(value = "Transaction ID of the current fraud event", required = true) long currentTransactionId)
+      @P(value = "Transaction ID of the current fraud event", required = true)
+          long currentTransactionId)
       throws Exception {
     LOG.infof(
         "AI TOOL CALLED: getFraudHistory(accountId=%d, excludeTransactionId=%d)",
